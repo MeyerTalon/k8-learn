@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ml-train-config
+data:
+  N_ESTIMATORS: "100"
+  MAX_DEPTH: "5"
+  TEST_SIZE: "0.2"
+  RANDOM_STATE: "42"
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ml-training
+spec:
+  ttlSecondsAfterFinished: 120
+  backoffLimit: 1                 # training failures are usually not transient
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: trainer
+          image: ml-jobs:latest
+          imagePullPolicy: Never
+          command: ["python", "/scripts/train.py"]
+          envFrom:
+            - configMapRef:
+                name: ml-train-config  # injects N_ESTIMATORS, MAX_DEPTH, etc.
+          resources:
+            requests:
+              cpu: "500m"             # training is more CPU-hungry than inference
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"

@@ -1,0 +1,25 @@
+# =============================================================================
+# ML Jobs on Kubernetes — Docker Desktop
+#
+# Jobs are split into individual files so you can run each independently:
+#
+#   06a-inference-single.yaml  — single inference job
+#   06b-batch-inference.yaml   — parallel indexed batch inference
+#   06c-training.yaml          — training job + ml-train-config ConfigMap
+#   06d-retrain-cron.yaml      — scheduled retraining CronJob (needs 06c first)
+#
+# Prerequisites — build the image once:
+#   docker compose build
+#
+# Run a single job:
+#   kubectl apply -f 06a-inference-single.yaml
+#
+# Run all jobs at once:
+#   kubectl apply -f 06a-inference-single.yaml \
+#                 -f 06b-batch-inference.yaml \
+#                 -f 06c-training.yaml \
+#                 -f 06d-retrain-cron.yaml
+#
+# Clean up:
+#   kubectl delete -f 06a-inference-single.yaml
+# =============================================================================

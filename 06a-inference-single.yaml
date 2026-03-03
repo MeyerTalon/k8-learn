@@ -1,0 +1,22 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ml-inference-single
+spec:
+  ttlSecondsAfterFinished: 60    # auto-delete pod 2 min after completion
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: inference
+          image: ml-jobs:latest
+          imagePullPolicy: Never   # use the locally built image, don't hit Docker Hub
+          command: ["python", "/scripts/inference_single.py"]
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

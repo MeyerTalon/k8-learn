@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hello-pod
+  labels:
+    app: hello
+spec:
+  containers:
+    - name: hello
+      image: busybox:1.36
+      command: ["sh", "-c", "echo 'Hello from inside the pod!' && sleep 30"]
+  # Pod will not restart after the command finishes
+  restartPolicy: Never

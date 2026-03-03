@@ -1,0 +1,31 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ml-batch-inference
+spec:
+  completions: 3                  # 3 pods total, each handles a slice
+  parallelism: 3                  # all 3 run at the same time
+  completionMode: Indexed         # pods receive JOB_COMPLETION_INDEX = 0,1,2
+  ttlSecondsAfterFinished: 120
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: batch-worker
+          image: ml-jobs:latest
+          imagePullPolicy: Never
+          command: ["python", "/scripts/batch_worker.py"]
+          # JOB_COMPLETION_INDEX is injected automatically by Kubernetes
+          env:
+            - name: JOB_COMPLETION_INDEX
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.annotations['batch.kubernetes.io/job-completion-index']
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

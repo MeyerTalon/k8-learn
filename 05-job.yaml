@@ -1,0 +1,38 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pi-calculator
+spec:
+  # Number of times the job must complete successfully
+  completions: 1
+  # How many pods can run in parallel
+  parallelism: 1
+  # Clean up finished pods after 60 seconds (TTL controller)
+  ttlSecondsAfterFinished: 60
+  template:
+    spec:
+      containers:
+        - name: pi
+          image: perl:5.34-slim
+          command: ["perl", "-Mbignum=bpi", "-wle", "print bpi(50)"]
+      restartPolicy: Never
+  # Retry up to 3 times if the pod fails
+  backoffLimit: 3
+---
+# Uncomment below to also create a CronJob that runs every minute:
+#
+# apiVersion: batch/v1
+# kind: CronJob
+# metadata:
+#   name: hello-cron
+# spec:
+#   schedule: "* * * * *"       # every minute (standard cron syntax)
+#   jobTemplate:
+#     spec:
+#       template:
+#         spec:
+#           containers:
+#             - name: hello
+#               image: busybox:1.36
+#               command: ["sh", "-c", "echo The time is $(date)"]
+#           restartPolicy: OnFailure

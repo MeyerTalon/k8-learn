@@ -1,0 +1,6 @@
+.DS_Store
+*.swp
+*.swo
+
+# Claude Code — local settings (personal permissions, not for sharing)
+.claude/settings.local.json

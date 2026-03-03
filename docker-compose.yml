@@ -1,0 +1,41 @@
+name: ml-jobs
+
+# Shared build config — all services use the same image
+x-ml-image: &ml-image
+  build: .
+  image: ml-jobs:latest
+
+# Shared training hyperparameters — mirrors the ml-train-config ConfigMap
+x-train-env: &train-env
+  N_ESTIMATORS: "100"
+  MAX_DEPTH: "5"
+  TEST_SIZE: "0.2"
+  RANDOM_STATE: "42"
+
+services:
+
+  # Run a single inference locally to test the script
+  inference:
+    <<: *ml-image
+    command: python /scripts/inference_single.py
+
+  # Run one batch worker locally (simulates pod index 0)
+  batch-worker:
+    <<: *ml-image
+    command: python /scripts/batch_worker.py
+    environment:
+      JOB_COMPLETION_INDEX: "0"
+
+  # Run a training job locally
+  train:
+    <<: *ml-image
+    command: python /scripts/train.py
+    environment:
+      <<: *train-env
+
+  # Run a retrain job locally
+  retrain:
+    <<: *ml-image
+    command: python /scripts/retrain.py
+    environment:
+      <<: *train-env

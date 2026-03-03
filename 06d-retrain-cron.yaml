@@ -1,0 +1,30 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ml-retrain-cron
+spec:
+  schedule: "0 2 * * *"              # daily at 2 AM
+  concurrencyPolicy: Forbid          # skip if previous run still in progress
+  successfulJobsHistoryLimit: 3      # keep logs of last 3 successful runs
+  failedJobsHistoryLimit: 2          # keep logs of last 2 failed runs
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: retrain
+              image: ml-jobs:latest
+              imagePullPolicy: Never
+              command: ["python", "/scripts/retrain.py"]
+              envFrom:
+                - configMapRef:
+                    name: ml-train-config  # requires 06c-training.yaml to be applied first
+              resources:
+                requests:
+                  cpu: "500m"
+                  memory: "512Mi"
+                limits:
+                  cpu: "1000m"
+                  memory: "1Gi"
